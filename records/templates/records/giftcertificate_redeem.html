@@ -1,0 +1,93 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Redeem Gift Certificate</title>
+    <link rel="stylesheet" href="{% static 'records/styles.css' %}">
+</head>
+
+<body>
+
+<div class="form-container">
+
+    <div class="header">
+        <h1>Redeem Gift Certificate</h1>
+        <a class="back-link" href="{% url 'giftcertificate_list' %}">
+            ← Back to Gift Certificates
+        </a>
+    </div>
+
+    <h3>Certificate Information</h3>
+
+    <div class="field">
+        <strong>Certificate ID:</strong>
+        {{ certificate.certificate_id }}
+    </div>
+
+    <div class="field">
+        <strong>Assigned Name:</strong>
+        {{ certificate.assigned_name|default:"Not assigned" }}
+    </div>
+
+    <div class="field">
+        <strong>Original Amount:</strong>
+        ${{ certificate.original_amount }}
+    </div>
+
+    <div class="field">
+        <strong>Remaining Balance:</strong>
+        ${{ certificate.remaining_balance }}
+    </div>
+
+    <div class="field">
+        <strong>Applicable:</strong>
+        {% if certificate.is_applicable %}
+            Yes
+        {% else %}
+            No
+        {% endif %}
+    </div>
+
+    <hr>
+
+    <h3>Enter Redemption Details</h3>
+
+    <form method="post">
+        {% csrf_token %}
+
+        {{ form.non_field_errors }}
+
+        {% for field in form %}
+            <div class="field">
+                <label for="{{ field.id_for_label }}">
+                    {{ field.label }}
+                </label>
+
+                {{ field }}
+
+                {% if field.help_text %}
+                    <small class="helptext">
+                        {{ field.help_text }}
+                    </small>
+                {% endif %}
+
+                {{ field.errors }}
+            </div>
+        {% endfor %}
+
+        <div class="actions">
+            <button type="submit">Submit Redemption</button>
+
+            <a class="cancel-link"
+               href="{% url 'giftcertificate_list' %}">
+                Cancel
+            </a>
+        </div>
+    </form>
+
+</div>
+
+</body>
+</html>

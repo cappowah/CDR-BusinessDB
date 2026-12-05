@@ -1,0 +1,83 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Transaction History</title>
+    <link rel="stylesheet" href="{% static 'records/styles.css' %}">
+</head>
+<body>
+
+<div class="list-container">
+
+    <div class="header">
+        <h1>Inventory Transaction History</h1>
+        <a class="back-link" href="{% url 'inventory_list' %}">
+            Back to Inventory
+        </a>
+    </div>
+
+    <h3>{{ inventory.product.name }}</h3>
+
+    <div class="field">
+        <strong>Quantity on Hand:</strong>
+        {{ inventory.quantity_on_hand }}
+    </div>
+
+    <div class="field">
+        <strong>Quantity Reserved:</strong>
+        {{ inventory.quantity_reserved }}
+    </div>
+
+    <div class="field">
+        <strong>Quantity Available:</strong>
+        {{ inventory.quantity_available }}
+    </div>
+
+    <hr>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Transaction</th>
+                <th>Quantity</th>
+                <th>Processed By</th>
+                <th>Related Order</th>
+                <th>Notes</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for transaction in transactions %}
+                <tr>
+                    <td>
+                        {{ transaction.transaction_date|date:"M d, Y g:i A" }}
+                    </td>
+                    <td>{{ transaction.get_transaction_type_display }}</td>
+                    <td>{{ transaction.quantity }}</td>
+                    <td>{{ transaction.processed_by }}</td>
+                    <td>
+                        {% if transaction.order %}
+                            {{ transaction.order.order_number }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+                    <td>{{ transaction.notes|default:"—" }}</td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="6">
+                        No inventory transactions recorded.
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+
+</body>
+</html>

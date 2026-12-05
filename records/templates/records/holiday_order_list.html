@@ -1,0 +1,98 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Holiday Orders</title>
+    <link rel="stylesheet" href="{% static 'records/styles.css' %}">
+</head>
+<body>
+
+<div class="list-container">
+
+    {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <p>{{ message }}</p>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div class="header">
+        <h1>Holiday Orders</h1>
+        <a class="back-link" href="{% url 'dashboard' %}">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+    <p>View and manage customer holiday orders.</p>
+
+    <div class="actions">
+        <a class="add-button" href="{% url 'holiday_order_create' %}">
+            + Create Holiday Order
+        </a>
+    </div>
+
+    <form method="get">
+        <div class="field">
+            <label for="search">Search Orders</label>
+            <input
+                type="text"
+                id="search"
+                name="q"
+                class="form-control"
+                placeholder="Search by order number or customer name"
+                value="{{ search_query }}"
+            >
+        </div>
+        <div class="actions">
+            <button type="submit">Search</button>
+            <a class="cancel-link" href="{% url 'holiday_order_list' %}">
+                Clear Search
+            </a>
+        </div>
+    </form>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Order Number</th>
+                <th>Customer</th>
+                <th>Pickup Date</th>
+                <th>Order Status</th>
+                <th>Payment Status</th>
+                <th>Order Total</th>
+                <th>Amount Paid</th>
+                <th>Remaining</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for order in orders %}
+                <tr>
+                    <td>{{ order.order_number }}</td>
+                    <td>{{ order.customer.full_name }}</td>
+                    <td>{{ order.pickup_date|date:"M d, Y g:i A" }}</td>
+                    <td>{{ order.get_order_status_display }}</td>
+                    <td>{{ order.get_payment_status_display }}</td>
+                    <td>${{ order.order_total|floatformat:2 }}</td>
+                    <td>${{ order.amount_paid|floatformat:2 }}</td>
+                    <td>${{ order.amount_remaining|floatformat:2 }}</td>
+                    <td>
+                        <a href="{% url 'holiday_order_detail' order.pk %}">View Details</a>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="9">No holiday orders found.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+
+</body>
+</html>

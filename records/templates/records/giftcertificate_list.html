@@ -1,0 +1,91 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Records</title>
+    <link rel="stylesheet" href="{% static 'records/styles.css' %}">
+</head>
+
+<body>
+
+<div class="list-container">
+
+    {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <p>{{ message }}</p>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div class="header">
+        <h1>Gift Certificates</h1>
+            <a class="back-link" href="{% url 'dashboard' %}">
+                ← Back to Dashboard
+            </a>
+    </div>
+
+    <p>View issued gift certificates and their remaining balances.</p>
+    <a href="{% url 'giftcertificate_create' %}" class="add-button">+ Add Certificate</a>
+
+   <form method="get" class="search-form">
+        <input
+            type="text"
+            name="q"
+            placeholder="Search by certificate ID or recipient name..."
+            value="{{ search_query }}"
+        >
+
+        <button type="submit">Search</button>
+    </form>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Certificate ID</th>
+                <th>Assigned Name</th>
+                <th>Original Amount</th>
+                <th>Remaining Balance</th>
+                <th>Date Issued</th>
+                <th>Status</th>
+                <th>actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for certificate in certificates %}
+            <tr>
+                <td>{{ certificate.certificate_id }}</td>
+                <td>{{ certificate.assigned_name }}</td>
+                <td>${{ certificate.original_amount }}</td>
+                <td>${{ certificate.remaining_balance }}</td>
+                <td>{{ certificate.date_issued }}</td>
+                <td>
+                    {% if certificate.is_applicable %}
+                        Active
+                    {% else %}
+                        Inactive
+                    {% endif %}
+                </td>
+                <td>
+                    {% if perms.records.add_giftcertificatetransaction and certificate.is_applicable %}
+                        <a href="{% url 'giftcertificate_redeem' certificate.pk %}" class="back-link">Redeem</a>
+                    {% else %}
+                        —
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7">No gift certificates found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+
+</body>
+</html>

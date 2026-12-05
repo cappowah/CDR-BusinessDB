@@ -1,0 +1,43 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Adjustment</title>
+    <link rel="stylesheet" href="{% static 'records/styles.css' %}">
+</head>
+<body>
+
+<div class="list-container">
+
+    <div class="header">
+        <h1>Record Inventory Adjustment</h1>
+        <a class="back-link" href="{% url 'inventory_list' %}">
+            Back to Inventory
+        </a>
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {{ form.non_field_errors }}
+
+        {% for field in form %}
+            <div class="field">
+                <label for="{{ field.id_for_label }}">
+                    {{ field.label }}
+                </label>
+
+                {{ field }}
+                {{ field.errors }}
+            </div>
+        {% endfor %}
+
+        <button type="submit">Submit Adjustment</button>
+    </form>
+
+</div>
+
+</body>
+</html>

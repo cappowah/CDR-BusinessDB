@@ -1,0 +1,118 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Upload Business Document</title>
+
+    <link rel="stylesheet" href="{% static 'records/styles.css' %}">
+
+    <style>
+        .upload-page {
+            max-width: 850px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .upload-panel {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .upload-form-row {
+            margin-bottom: 20px;
+        }
+
+        .upload-form-row label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 7px;
+        }
+
+        .upload-form-row input,
+        .upload-form-row select,
+        .upload-form-row textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        .upload-button {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 6px;
+            background: #2457a6;
+            color: white;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .upload-secondary {
+            background: #666;
+        }
+
+        .errorlist {
+            color: #b00020;
+            margin: 5px 0;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="upload-page">
+
+    <h1>Upload Business Document</h1>
+
+    <p>
+        Add a new document to the centralized business records system.
+    </p>
+
+    <div class="upload-panel">
+
+        <form method="post" enctype="multipart/form-data">
+
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            {% for field in form %}
+
+                <div class="upload-form-row">
+
+                    {{ field.label_tag }}
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <small>{{ field.help_text }}</small>
+                    {% endif %}
+
+                    {{ field.errors }}
+
+                </div>
+
+            {% endfor %}
+
+            <button type="submit" class="upload-button">
+                Upload Document
+            </button>
+
+            <a href="{% url 'business_document_list' %}"
+               class="upload-button upload-secondary">
+                Cancel
+            </a>
+
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,108 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Holiday Order</title>
+    <link rel="stylesheet" href="{% static 'records/styles.css' %}">
+</head>
+<body>
+
+<div class="form-container">
+
+    <div class="header">
+        <h1>Create Holiday Order</h1>
+        <a class="back-link" href="{% url 'holiday_order_list' %}">
+            ← Back to Holiday Orders
+        </a>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <h3>Customer Information</h3>
+
+        {{ form.non_field_errors }}
+
+        {% for field in form %}
+            <div class="field"
+                 {% if field.name == "new_customer_name" or field.name == "new_customer_phone" or field.name == "new_customer_email" or field.name == "new_customer_notes" %}
+                 data-new-customer-field
+                 {% endif %}>
+
+                <label for="{{ field.id_for_label }}">
+                    {{ field.label }}
+                </label>
+
+                {{ field }}
+
+                {{ field.errors }}
+            </div>
+        {% endfor %}
+
+        <hr>
+
+        <h3>Holiday Order Items</h3>
+        <p>Select the holiday products and quantities requested by the customer.</p>
+
+        {{ formset.management_form }}
+        {{ formset.non_form_errors }}
+
+        {% for item_form in formset %}
+            <div class="field">
+                <h4>Item {{ forloop.counter }}</h4>
+
+                {% for field in item_form %}
+                    <div class="field">
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                        </label>
+
+                        {{ field }}
+                        {{ field.errors }}
+                    </div>
+                {% endfor %}
+            </div>
+            <hr>
+        {% endfor %}
+
+        <div class="actions">
+            <button type="submit">Create Holiday Order</button>
+
+            <a class="cancel-link" href="{% url 'holiday_order_list' %}">
+                Cancel
+            </a>
+        </div>
+
+    </form>
+</div>
+
+<script>
+    const registerCheckbox = document.getElementById(
+        "id_register_new_customer"
+    );
+
+    const customerSelect = document.getElementById("id_customer");
+
+    const newCustomerFields = document.querySelectorAll(
+        "[data-new-customer-field]"
+    );
+
+    function toggleCustomerFields() {
+        const registering = registerCheckbox.checked;
+
+        newCustomerFields.forEach(function(field) {
+            field.style.display = registering ? "block" : "none";
+        });
+
+        customerSelect.disabled = registering;
+    }
+
+    registerCheckbox.addEventListener("change", toggleCustomerFields);
+
+    toggleCustomerFields();
+</script>
+
+</body>
+</html>

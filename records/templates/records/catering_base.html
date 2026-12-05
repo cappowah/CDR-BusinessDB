@@ -1,0 +1,43 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Catering Management{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'records/styles.css' %}">
+    <style>
+        .catering-page { max-width: 1100px; margin: 30px auto; padding: 20px; }
+        .catering-panel { background: white; padding: 22px; margin: 18px 0; border-radius: 10px; }
+        .catering-table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        .catering-table th, .catering-table td { padding: 12px; border-bottom: 1px solid #ddd; text-align: left; }
+        .catering-form-row { margin-bottom: 15px; }
+        .catering-form-row label { display: block; margin-bottom: 6px; font-weight: 600; }
+        .catering-form-row input, .catering-form-row select, .catering-form-row textarea {
+            width: 100%; padding: 9px; box-sizing: border-box;
+        }
+        .catering-button { display: inline-block; padding: 9px 14px; margin: 5px 5px 5px 0; text-decoration: none; border: 0; border-radius: 5px; cursor: pointer; }
+        .catering-errors { color: #a40000; }
+        .catering-actions { margin: 15px 0; }
+        .catering-muted { color: #666; }
+    </style>
+</head>
+<body>
+    <main class="catering-page">
+        <div class="catering-actions">
+            <a class="catering-button" href="{% url 'dashboard' %}">Dashboard</a>
+            <a class="catering-button" href="{% url 'catering_menu_list' %}">Menu</a>
+            <a class="catering-button" href="{% url 'catering_order_list' %}">Orders</a>
+            <a class="catering-button" href="{% url 'catering_order_create' %}">New Order</a>
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+                <p>{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

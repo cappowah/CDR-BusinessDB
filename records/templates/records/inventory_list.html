@@ -1,0 +1,70 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Management</title>
+    <link rel="stylesheet" href="{% static 'records/styles.css' %}">
+</head>
+<body>
+
+<div class="list-container">
+
+    <div class="header">
+        <h1>Inventory Management</h1>
+        <a class="back-link" href="{% url 'dashboard' %}">
+            Back to Dashboard
+        </a>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+
+    {% if perms.records.add_inventorytransaction %}
+        <p>
+            <a href="{% url 'inventory_adjustment' %}">
+                Record Inventory Adjustment
+            </a>
+        </p>
+    {% endif %}
+
+    <table>
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Quantity on Hand</th>
+                <th>Quantity Reserved</th>
+                <th>Quantity Available</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for inventory in inventories %}
+                <tr>
+                    <td>{{ inventory.product.name }}</td>
+                    <td>{{ inventory.quantity_on_hand }}</td>
+                    <td>{{ inventory.quantity_reserved }}</td>
+                    <td>{{ inventory.quantity_available }}</td>
+                    <td>
+                        <a href="{% url 'inventory_history' inventory.product_id %}">
+                            View History
+                        </a>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="5">No inventory records found.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+
+</body>
+</html>

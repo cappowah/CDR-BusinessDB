@@ -1,0 +1,242 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Business Documents</title>
+
+    <link rel="stylesheet" href="{% static 'records/styles.css' %}">
+
+    <style>
+        .documents-page {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .documents-panel {
+            background: white;
+            padding: 22px;
+            margin: 20px 0;
+            border-radius: 10px;
+        }
+
+        .documents-form-row {
+            margin-bottom: 15px;
+        }
+
+        .documents-form-row label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .documents-form-row input,
+        .documents-form-row select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        .documents-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .documents-table th,
+        .documents-table td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        .documents-table th {
+            background: #f2f2f2;
+        }
+
+        .document-button {
+            display: inline-block;
+            padding: 9px 14px;
+            border-radius: 6px;
+            text-decoration: none;
+            margin-right: 5px;
+            background: #2457a6;
+            color: white;
+        }
+
+        .document-button:hover {
+            opacity: 0.85;
+        }
+
+        .document-secondary {
+            background: #666;
+        }
+
+        .document-upload {
+            margin-bottom: 15px;
+        }
+
+        .documents-table-wrapper {
+            overflow-x: auto;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="documents-page">
+
+    <h1>Business Documents</h1>
+
+    <p>
+        View, search, and download important business records.
+    </p>
+
+    {% if perms.records.add_businessdocument %}
+        <div class="document-upload">
+            <a href="{% url 'business_document_upload' %}"
+               class="document-button">
+                Upload New Document
+            </a>
+        </div>
+    {% endif %}
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="message {{ message.tags }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="documents-panel">
+
+        <h2>Search and Filter Documents</h2>
+
+        <form method="get">
+
+            <div class="documents-form-row">
+                <label for="q">Search Documents</label>
+
+                <input
+                    type="text"
+                    name="q"
+                    id="q"
+                    placeholder="Search by title or description"
+                    value="{{ search_query }}"
+                >
+            </div>
+
+            <div class="documents-form-row">
+                <label for="category">Document Category</label>
+
+                <select name="category" id="category">
+
+                    <option value="">All Categories</option>
+
+                    {% for value, label in document_categories %}
+                        <option
+                            value="{{ value }}"
+                            {% if selected_category == value %}
+                                selected
+                            {% endif %}
+                        >
+                            {{ label }}
+                        </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <button type="submit" class="document-button">
+                Search
+            </button>
+
+            <a href="{% url 'business_document_list' %}"
+               class="document-button document-secondary">
+                Clear Filters
+            </a>
+
+        </form>
+
+    </div>
+
+    <div class="documents-panel">
+
+        <h2>Available Documents</h2>
+
+        {% if documents %}
+
+            <div class="documents-table-wrapper">
+
+                <table class="documents-table">
+
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Category</th>
+                            <th>Description</th>
+                            <th>Uploaded By</th>
+                            <th>Date Uploaded</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for document in documents %}
+
+                            <tr>
+                                <td>{{ document.title }}</td>
+
+                                <td>
+                                    {{ document.get_category_display }}
+                                </td>
+
+                                <td>
+                                    {{ document.description|default:"—" }}
+                                </td>
+
+                                <td>
+                                    {{ document.uploaded_by }}
+                                </td>
+
+                                <td>
+                                    {{ document.uploaded_at|date:"M d, Y" }}
+                                </td>
+
+                                <td>
+                                    <a
+                                        href="{% url 'download_business_document' document.id %}"
+                                        class="document-button"
+                                    >
+                                        Download
+                                    </a>
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <p>No documents were found.</p>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+</body>
+</html>

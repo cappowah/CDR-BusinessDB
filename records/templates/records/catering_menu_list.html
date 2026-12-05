@@ -1,0 +1,38 @@
+{% extends "records/catering_base.html" %}
+
+{% block title %}Catering Menu{% endblock %}
+
+{% block content %}
+<h1>Catering Menu</h1>
+
+<div class="catering-panel">
+    {% if menu_items %}
+    <table class="catering-table">
+        <thead>
+            <tr>
+                <th>Item</th>
+                <th>Description</th>
+                <th>Pricing</th>
+                <th>Unit Price</th>
+                <th>Minimum</th>
+                <th>Increment</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in menu_items %}
+            <tr>
+                <td>{{ item.name }}</td>
+                <td>{{ item.description|default:"—" }}</td>
+                <td>{{ item.get_pricing_type_display }}</td>
+                <td>${{ item.unit_price }}</td>
+                <td>{{ item.minimum_quantity }}</td>
+                <td>{{ item.quantity_increment }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+        <p>No active catering menu items are currently available.</p>
+    {% endif %}
+</div>
+{% endblock %}

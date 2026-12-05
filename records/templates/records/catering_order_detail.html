@@ -1,0 +1,109 @@
+{% extends "records/catering_base.html" %}
+
+{% block title %}Catering Order Details{% endblock %}
+
+{% block content %}
+<h1>Catering Order {{ order.order_number }}</h1>
+
+<div class="catering-panel">
+    <h2>Order Information</h2>
+    <p><strong>Customer:</strong> {{ order.customer.full_name }}</p>
+    <p><strong>Order Date:</strong> {{ order.order_date }}</p>
+    <p><strong>Pickup Date:</strong> {{ order.pickup_date }}</p>
+    <p><strong>Pickup Time:</strong> {{ order.pickup_time }}</p>
+    <p><strong>Status:</strong> {{ order.get_order_status_display }}</p>
+    <p><strong>Payment Status:</strong> {{ order.get_payment_status_display }}</p>
+    <p><strong>Special Instructions:</strong>
+        {{ order.special_instructions|default:"None" }}</p>
+</div>
+
+<div class="catering-panel">
+    <h2>Items</h2>
+    <table class="catering-table">
+        <thead>
+            <tr>
+                <th>Item</th>
+                <th>Quantity</th>
+                <th>Unit Price</th>
+                <th>Line Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in order.items.all %}
+            <tr>
+                <td>{{ item.product.name }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>${{ item.unit_price }}</td>
+                <td>${{ item.line_total }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <p><strong>Order Total:</strong> ${{ order.order_total }}</p>
+    <p><strong>Amount Paid:</strong> ${{ order.amount_paid }}</p>
+    <p><strong>Remaining Balance:</strong> ${{ order.amount_remaining }}</p>
+</div>
+
+{% if perms.records.change_cateringorder %}
+<div class="catering-panel">
+    <h2>Update Order Status</h2>
+    {% if next_statuses %}
+    <form method="post" action="{% url 'catering_order_status_update' order.id %}">
+        {% csrf_token %}
+        <div class="catering-form-row">
+            <label for="status">Next status</label>
+            <select name="status" id="status">
+                {% for value, label in next_statuses %}
+                    <option value="{{ value }}">{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button class="catering-button" type="submit">Update Status</button>
+    </form>
+    {% else %}
+        <p>This order has reached a final status and cannot be changed.</p>
+    {% endif %}
+</div>
+{% endif %}
+
+<div class="catering-panel">
+    <h2>Payment History</h2>
+
+    {% if perms.records.add_cateringpayment %}
+        <a class="catering-button"
+           href="{% url 'catering_order_payment' order.id %}">
+            Record Payment or Refund
+        </a>
+    {% endif %}
+
+    {% if order.payments.all %}
+    <table class="catering-table">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Transaction</th>
+                <th>Amount</th>
+                <th>Processed By</th>
+                <th>Notes</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for payment in order.payments.all %}
+            <tr>
+                <td>{{ payment.processed_at }}</td>
+                <td>{{ payment.get_transaction_type_display }}</td>
+                <td>${{ payment.amount }}</td>
+                <td>{{ payment.processed_by }}</td>
+                <td>{{ payment.notes|default:"—" }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5">No payment transactions yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+        <p>No payment transactions yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

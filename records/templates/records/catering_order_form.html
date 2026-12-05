@@ -1,0 +1,43 @@
+{% extends "records/catering_base.html" %}
+
+{% block title %}Create Catering Order{% endblock %}
+
+{% block content %}
+<h1>Create Catering Order</h1>
+
+<div class="catering-panel">
+    <form method="post">
+        {% csrf_token %}
+
+        {{ form.non_field_errors }}
+        {% for field in form %}
+            <div class="catering-form-row">
+                {{ field.label_tag }}
+                {{ field }}
+                <div class="catering-errors">{{ field.errors }}</div>
+            </div>
+        {% endfor %}
+
+        <h2>Order Items</h2>
+        {{ formset.management_form }}
+        {{ formset.non_form_errors }}
+
+        {% for item_form in formset %}
+            <div class="catering-panel">
+                <h3>Item {{ forloop.counter }}</h3>
+                {% for field in item_form %}
+                    <div class="catering-form-row">
+                        {{ field.label_tag }}
+                        {{ field }}
+                        <div class="catering-errors">{{ field.errors }}</div>
+                    </div>
+                {% endfor %}
+                {{ item_form.non_field_errors }}
+            </div>
+        {% endfor %}
+
+        <button class="catering-button" type="submit">Create Catering Order</button>
+        <a class="catering-button" href="{% url 'catering_order_list' %}">Cancel</a>
+    </form>
+</div>
+{% endblock %}

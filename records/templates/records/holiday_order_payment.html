@@ -1,0 +1,76 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Record Holiday Order Payment</title>
+    <link rel="stylesheet" href="{% static 'records/styles.css' %}">
+</head>
+<body>
+
+<div class="list-container">
+
+    <div class="header">
+        <h1>Record Payment or Refund</h1>
+        <a class="back-link"
+           href="{% url 'holiday_order_detail' order.id %}">
+            Back to Order
+        </a>
+    </div>
+
+    <h3>Order Information</h3>
+
+    <div class="field">
+        <strong>Order Number:</strong> {{ order.order_number }}
+    </div>
+
+    <div class="field">
+        <strong>Order Total:</strong>
+        ${{ order.order_total|floatformat:2 }}
+    </div>
+
+    <div class="field">
+        <strong>Amount Paid:</strong>
+        ${{ order.amount_paid|floatformat:2 }}
+    </div>
+
+    <div class="field">
+        <strong>Remaining Balance:</strong>
+        ${{ order.amount_remaining|floatformat:2 }}
+    </div>
+
+    {% if perms.records.add_orderpayment %}
+    <p>
+        <a href="{% url 'holiday_order_payment' order.id %}">
+            Record Payment or Refund
+        </a>
+    </p>
+    {% endif %}
+
+    <hr>
+
+    <h3>Transaction Details</h3>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {{ form.non_field_errors }}
+
+        {% for field in form %}
+            <div class="field">
+                <label for="{{ field.id_for_label }}">
+                    {{ field.label }}
+                </label>
+                {{ field }}
+                {{ field.errors }}
+            </div>
+        {% endfor %}
+
+        <button type="submit">Submit Transaction</button>
+    </form>
+
+</div>
+
+</body>
+</html>

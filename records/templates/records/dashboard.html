@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Business Records | Dashboard</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 18px 5%;
+            background: #1e3a8a;
+            color: white;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 21px;
+        }
+
+        .logout-button {
+            padding: 9px 15px;
+            border: 1px solid white;
+            border-radius: 5px;
+            background: transparent;
+            color: white;
+            cursor: pointer;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .welcome {
+            margin-bottom: 28px;
+        }
+
+        .welcome h2 {
+            margin-bottom: 8px;
+        }
+
+        .welcome p {
+            color: #64748b;
+        }
+
+        .role {
+            display: inline-block;
+            margin: 5px 5px 0 0;
+            padding: 6px 11px;
+            border-radius: 20px;
+            background: #dbeafe;
+            color: #1e40af;
+            font-size: 13px;
+        }
+
+        .section-title {
+            margin: 30px 0 15px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(
+                auto-fit,
+                minmax(220px, 1fr)
+            );
+            gap: 18px;
+        }
+
+        .card {
+            padding: 22px;
+            border-radius: 9px;
+            background: white;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .card h3 {
+            margin-top: 0;
+            color: #1e40af;
+        }
+
+        .card p {
+            margin-bottom: 0;
+            color: #64748b;
+            line-height: 1.5;
+        }
+
+        footer {
+            margin-top: 45px;
+            padding: 20px;
+            text-align: center;
+            color: #64748b;
+            font-size: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Business Records System</h1>
+
+    <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button class="logout-button" type="submit">
+            Sign Out
+        </button>
+    </form>
+</header>
+
+<main>
+    <section class="welcome">
+        <h2>Welcome, {{ username }}!</h2>
+        <p>You are signed in to the employee records portal.</p>
+
+        {% for group in groups %}
+            <span class="role">{{ group.name }}</span>
+        {% empty %}
+            <span class="role">No assigned group</span>
+        {% endfor %}
+    </section>
+
+    <h2 class="section-title">Business Operations</h2>
+
+    <section class="grid">
+        <div class="card">
+            <h3>Customers</h3>
+            <p>Customer information and contact records.</p>
+            <a href="{% url 'customer_list' %}">Open Customer Records</a>
+        </div>
+
+        <div class="card">
+            <h3>Gift Certificates</h3>
+            <p>Certificate records, balances, and redemptions.</p>
+            <a href="{% url 'giftcertificate_list' %}">Open Gift Certificates</a>
+        </div>
+
+        <div class="card">
+            <h3>Holiday Orders</h3>
+            <p>Holiday orders, pickup details, and payments.</p>
+            <a href="{% url 'holiday_order_list' %}">Open Holiday Orders</a>
+        </div>
+
+        <div class="card">
+            <h3>Inventory</h3>
+            <p>Holiday products, stock quantities, and adjustments.</p>
+        </div>
+
+        <div class="card">
+            <h3>Catering</h3>
+            <p>Catering menus, customer orders, and payments.</p>
+            <a href="{% url 'catering_menu_list' %}">View Catering Menu</a>
+            <a href="{% url 'catering_order_list' %}">View Catering Orders</a>
+            <a href="{% url 'catering_order_create' %}">Create Catering Order</a>
+        </div>
+
+        <div class="card">
+            <h3>Business Documents</h3>
+            <p>Organized business files and digital records.</p>
+            <a href="{% url 'business_document_list' %}">Business Documents</a>
+        </div>
+        <div class="card">
+    <h3>Inventory</h3>
+    <p>View stock levels and manage inventory.</p>
+    <a href="{% url 'inventory_list' %}">
+        Open Inventory
+    </a>
+    </div>
+    </section>
+</main>
+
+<footer>
+    Authorized business personnel only
+</footer>
+
+</body>
+</html>

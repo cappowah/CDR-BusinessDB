@@ -1,0 +1,69 @@
+{% extends "records/catering_base.html" %}
+
+{% block title %}Catering Orders{% endblock %}
+
+{% block content %}
+<h1>Catering Orders</h1>
+
+<div class="catering-panel">
+    <form method="get">
+        <div class="catering-form-row">
+            <label for="q">Search by order number or customer</label>
+            <input type="text" id="q" name="q"
+                   value="{{ search_query }}"
+                   placeholder="Search orders">
+        </div>
+
+        <div class="catering-form-row">
+            <label for="status">Filter by status</label>
+            <select name="status" id="status">
+                <option value="">All statuses</option>
+                {% for value, label in status_choices %}
+                    <option value="{{ value }}"
+                        {% if status_filter == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button class="catering-button" type="submit">Search</button>
+        <a class="catering-button" href="{% url 'catering_order_list' %}">Clear</a>
+    </form>
+</div>
+
+<div class="catering-panel">
+    {% if orders %}
+    <table class="catering-table">
+        <thead>
+            <tr>
+                <th>Order Number</th>
+                <th>Customer</th>
+                <th>Pickup Date</th>
+                <th>Pickup Time</th>
+                <th>Status</th>
+                <th>Payment</th>
+                <th>Details</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+            <tr>
+                <td>{{ order.order_number }}</td>
+                <td>{{ order.customer.full_name }}</td>
+                <td>{{ order.pickup_date }}</td>
+                <td>{{ order.pickup_time }}</td>
+                <td>{{ order.get_order_status_display }}</td>
+                <td>{{ order.get_payment_status_display }}</td>
+                <td>
+                    <a href="{% url 'catering_order_detail' order.id %}">View</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+        <p>No catering orders were found.</p>
+    {% endif %}
+</div>
+{% endblock %}

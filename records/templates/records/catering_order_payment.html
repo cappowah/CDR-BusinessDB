@@ -1,0 +1,38 @@
+{% extends "records/catering_base.html" %}
+
+{% block title %}Catering Payment{% endblock %}
+
+{% block content %}
+<h1>Payment or Refund</h1>
+
+<div class="catering-panel">
+    <h2>Order {{ order.order_number }}</h2>
+    <p><strong>Customer:</strong> {{ order.customer.full_name }}</p>
+    <p><strong>Order Total:</strong> ${{ order.order_total }}</p>
+    <p><strong>Amount Paid:</strong> ${{ order.amount_paid }}</p>
+    <p><strong>Remaining Balance:</strong> ${{ order.amount_remaining }}</p>
+</div>
+
+<div class="catering-panel">
+    <form method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+
+        {% for field in form %}
+            <div class="catering-form-row">
+                {{ field.label_tag }}
+                {{ field }}
+                <div class="catering-errors">{{ field.errors }}</div>
+            </div>
+        {% endfor %}
+
+        <button class="catering-button" type="submit">
+            Save Transaction
+        </button>
+        <a class="catering-button"
+           href="{% url 'catering_order_detail' order.id %}">
+            Cancel
+        </a>
+    </form>
+</div>
+{% endblock %}
